@@ -1,0 +1,18 @@
+{
+  "name": "Champions League Shirt Quiz",
+  "short_name": "Shirt Quiz",
+  "description": "Raad de voetbalclub aan de hand van het shirt! Alle Champions League-clubs van de afgelopen 10 jaar.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071026",
+  "theme_color": "#0b1a3d",
+  "lang": "nl",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

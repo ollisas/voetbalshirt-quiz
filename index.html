@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1a3d" />
+  <meta name="description" content="Raad de voetbalclub aan de hand van het shirt! Alle Champions League-clubs van de afgelopen 10 jaar (2016/17 – 2026/27)." />
+  <title>Champions League Shirt Quiz</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/icon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <div class="brand-text">
+          <h1>CL Shirt Quiz</h1>
+          <p class="subtitle" id="subtitle-info">Champions League 2016–2027</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-collection" class="icon-btn" type="button" title="Alle clubs bekijken" aria-label="Alle clubs bekijken">
+          <span class="icon-emoji" aria-hidden="true">👕</span>
+          <span class="btn-label" id="collection-count">0/0</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Geluid aan/uit" aria-label="Geluid aan/uit" aria-pressed="true">
+          <span class="icon-emoji" id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Spelinstellingen">
+      <div class="segmented" role="tablist" aria-label="Spelmodus">
+        <button class="seg-btn active" data-mode="quiz10" role="tab" aria-selected="true" type="button">10 Vragen</button>
+        <button class="seg-btn" data-mode="all" role="tab" aria-selected="false" type="button">Alle Clubs</button>
+        <button class="seg-btn" data-mode="survival" role="tab" aria-selected="false" type="button">3 Levens</button>
+      </div>
+
+      <div class="filter-toggle">
+        <button id="btn-pool" class="pill-btn" type="button" title="Wissel tussen alle clubs en bekende clubs">
+          <span id="pool-label">Alle clubs</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="hud" aria-label="Scorebord">
+      <div class="hud-item">
+        <span class="hud-label" id="hud-progress-label">Vraag</span>
+        <span class="hud-value" id="hud-progress">1 / 10</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span class="hud-value accent" id="hud-score">0</span>
+      </div>
+      <div class="hud-item" id="hud-streak-box">
+        <span class="hud-label" id="hud-third-label">Reeks</span>
+        <span class="hud-value gold" id="hud-third">🔥 0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Record</span>
+        <span class="hud-value" id="hud-best">0</span>
+      </div>
+    </section>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main id="game-screen" class="game-main">
+      <div class="shirt-card" id="shirt-card">
+        <div class="shirt-stage">
+          <div class="shirt-loader" id="shirt-loader" aria-hidden="true"></div>
+          <img
+            id="shirt-img"
+            class="shirt-img"
+            src=""
+            alt="Voetbalshirt om te raden"
+            draggable="false"
+          />
+        </div>
+        <div class="shirt-prompt" id="shirt-prompt">Welke club hoort bij dit shirt?</div>
+      </div>
+
+      <div class="choices-grid" id="choices-grid" role="group" aria-label="Kies de juiste voetbalclub">
+        <!-- 4 club buttons rendered by app.js -->
+      </div>
+
+      <div class="feedback-bar hidden" id="feedback-bar" aria-live="polite">
+        <div class="feedback-info">
+          <img id="feedback-badge" class="feedback-badge hidden" src="" alt="" />
+          <div class="feedback-text">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-meta" id="feedback-meta"></div>
+          </div>
+        </div>
+        <button id="btn-next" class="primary-btn" type="button">
+          Volgende <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </main>
+
+    <section id="result-screen" class="result-card hidden" aria-live="polite">
+      <div class="result-trophy" id="result-trophy" aria-hidden="true">🏆</div>
+      <h2 id="result-heading">Geweldig gespeeld!</h2>
+      <p class="result-sub" id="result-sub"></p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-num accent" id="res-score">0/10</span>
+          <span class="stat-lbl">Score</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="res-accuracy">0%</span>
+          <span class="stat-lbl">Nauwkeurigheid</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num gold" id="res-streak">0</span>
+          <span class="stat-lbl">Beste reeks</span>
+        </div>
+      </div>
+
+      <div id="missed-section" class="missed-section hidden">
+        <h3>Gemiste shirts</h3>
+        <div id="missed-list" class="missed-list"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-play-again" class="primary-btn large" type="button">Opnieuw spelen</button>
+        <button id="btn-open-collection-end" class="secondary-btn" type="button">Alle clubs bekijken</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Club Collection Modal -->
+  <div id="collection-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">Champions League Clubs</h2>
+          <p class="modal-sub" id="modal-sub">Alle clubs uit de afgelopen 10 jaar</p>
+        </div>
+        <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Sluiten">✕</button>
+      </div>
+      <div class="modal-search-wrap">
+        <input id="collection-search" type="search" placeholder="Zoek op club of land..." autocomplete="off" />
+      </div>
+      <div id="collection-grid" class="collection-grid"></div>
+    </div>
+  </div>
+
+  <script src="data/clubs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
