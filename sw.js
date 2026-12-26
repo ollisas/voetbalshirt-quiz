@@ -1,4 +1,4 @@
-const CACHE_NAME = "cl-shirt-quiz-v1";
+const CACHE_NAME = "cl-shirt-quiz-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

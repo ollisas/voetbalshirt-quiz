@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1a3d" />
-  <meta name="description" content="Raad de voetbalclub aan de hand van het shirt! Alle Champions League-clubs van de afgelopen 10 jaar (2016/17 – 2026/27)." />
+  <meta name="description" content="Raad de voetbalclub aan de hand van het shirt! Alle 102 Champions League-clubs van de afgelopen 10 jaar (2016/17 – 2026/27), inclusief 60-seconden tijdrit en scorebord." />
   <title>Champions League Shirt Quiz</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
@@ -24,9 +24,17 @@
       </div>
 
       <div class="top-actions">
+        <button id="btn-player" class="icon-btn player-pill hidden" type="button" title="Speler wisselen" aria-label="Speler wisselen">
+          <span class="icon-emoji" aria-hidden="true">👤</span>
+          <span class="btn-label" id="player-name-pill"></span>
+        </button>
+        <button id="btn-scoreboard" class="icon-btn" type="button" title="Scorebord bekijken" aria-label="Scorebord bekijken">
+          <span class="icon-emoji" aria-hidden="true">🏆</span>
+          <span class="btn-label hide-xs">Scorebord</span>
+        </button>
         <button id="btn-collection" class="icon-btn" type="button" title="Alle clubs bekijken" aria-label="Alle clubs bekijken">
           <span class="icon-emoji" aria-hidden="true">👕</span>
-          <span class="btn-label" id="collection-count">0/0</span>
+          <span class="btn-label" id="collection-count">0/102</span>
         </button>
         <button id="btn-sound" class="icon-btn" type="button" title="Geluid aan/uit" aria-label="Geluid aan/uit" aria-pressed="true">
           <span class="icon-emoji" id="sound-icon" aria-hidden="true">🔊</span>
@@ -34,106 +42,220 @@
       </div>
     </header>
 
-    <section class="controls-bar" aria-label="Spelinstellingen">
-      <div class="segmented" role="tablist" aria-label="Spelmodus">
-        <button class="seg-btn active" data-mode="quiz10" role="tab" aria-selected="true" type="button">10 Vragen</button>
-        <button class="seg-btn" data-mode="all" role="tab" aria-selected="false" type="button">Alle Clubs</button>
-        <button class="seg-btn" data-mode="survival" role="tab" aria-selected="false" type="button">3 Levens</button>
+    <!-- Start / Name entry screen -->
+    <section id="start-screen" class="start-card" aria-label="Start het spel">
+      <div class="start-hero">
+        <img src="assets/icon.svg" alt="" class="start-logo" width="64" height="64" />
+        <h2>Raad de voetbalclub!</h2>
+        <p class="start-desc" id="start-desc">
+          Herken het shirt van alle 102 Champions League-clubs uit de afgelopen 10 jaar. Vul je naam in om te starten en scoor een plek op het scorebord!
+        </p>
       </div>
 
-      <div class="filter-toggle">
-        <button id="btn-pool" class="pill-btn" type="button" title="Wissel tussen alle clubs en bekende clubs">
-          <span id="pool-label">Alle clubs</span>
-        </button>
-      </div>
-    </section>
-
-    <section class="hud" aria-label="Scorebord">
-      <div class="hud-item">
-        <span class="hud-label" id="hud-progress-label">Vraag</span>
-        <span class="hud-value" id="hud-progress">1 / 10</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">Score</span>
-        <span class="hud-value accent" id="hud-score">0</span>
-      </div>
-      <div class="hud-item" id="hud-streak-box">
-        <span class="hud-label" id="hud-third-label">Reeks</span>
-        <span class="hud-value gold" id="hud-third">🔥 0</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">Record</span>
-        <span class="hud-value" id="hud-best">0</span>
-      </div>
-    </section>
-
-    <div class="progress-track" aria-hidden="true">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-
-    <main id="game-screen" class="game-main">
-      <div class="shirt-card" id="shirt-card">
-        <div class="shirt-stage">
-          <div class="shirt-loader" id="shirt-loader" aria-hidden="true"></div>
-          <img
-            id="shirt-img"
-            class="shirt-img"
-            src=""
-            alt="Voetbalshirt om te raden"
-            draggable="false"
+      <form id="start-form" class="start-form" novalidate>
+        <div class="field-group">
+          <label for="player-name-input" class="field-label">Jouw naam</label>
+          <input
+            id="player-name-input"
+            class="name-input"
+            type="text"
+            maxlength="24"
+            placeholder="Bijv. Olivier"
+            autocomplete="nickname"
+            required
           />
+          <div id="name-error" class="field-error hidden" role="alert">Vul eerst je naam in om te beginnen.</div>
+          <div id="recent-players" class="recent-players hidden" aria-label="Eerdere spelers"></div>
         </div>
-        <div class="shirt-prompt" id="shirt-prompt">Welke club hoort bij dit shirt?</div>
-      </div>
 
-      <div class="choices-grid" id="choices-grid" role="group" aria-label="Kies de juiste voetbalclub">
-        <!-- 4 club buttons rendered by app.js -->
-      </div>
-
-      <div class="feedback-bar hidden" id="feedback-bar" aria-live="polite">
-        <div class="feedback-info">
-          <img id="feedback-badge" class="feedback-badge hidden" src="" alt="" />
-          <div class="feedback-text">
-            <div class="feedback-title" id="feedback-title"></div>
-            <div class="feedback-meta" id="feedback-meta"></div>
+        <div class="field-group">
+          <span class="field-label">Kies spelmodus</span>
+          <div class="mode-cards" role="radiogroup" aria-label="Spelmodus">
+            <button type="button" class="mode-card active" data-start-mode="blitz60" role="radio" aria-checked="true">
+              <span class="mode-card-icon" aria-hidden="true">⏱️</span>
+              <span class="mode-card-title">60 Seconden</span>
+              <span class="mode-card-sub">Zo veel mogelijk shirts in 1 minuut</span>
+            </button>
+            <button type="button" class="mode-card" data-start-mode="quiz10" role="radio" aria-checked="false">
+              <span class="mode-card-icon" aria-hidden="true">🎯</span>
+              <span class="mode-card-title">10 Vragen</span>
+              <span class="mode-card-sub">Klassieke quiz van 10 shirts</span>
+            </button>
+            <button type="button" class="mode-card" data-start-mode="survival" role="radio" aria-checked="false">
+              <span class="mode-card-icon" aria-hidden="true">❤️</span>
+              <span class="mode-card-title">3 Levens</span>
+              <span class="mode-card-sub">Hoe ver kom je zonder 3 fouten?</span>
+            </button>
+            <button type="button" class="mode-card" data-start-mode="all" role="radio" aria-checked="false">
+              <span class="mode-card-icon" aria-hidden="true">🏟️</span>
+              <span class="mode-card-title">Alle Clubs</span>
+              <span class="mode-card-sub">Alle CL-clubs achter elkaar</span>
+            </button>
           </div>
         </div>
-        <button id="btn-next" class="primary-btn" type="button">
-          Volgende <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </main>
 
-    <section id="result-screen" class="result-card hidden" aria-live="polite">
-      <div class="result-trophy" id="result-trophy" aria-hidden="true">🏆</div>
-      <h2 id="result-heading">Geweldig gespeeld!</h2>
-      <p class="result-sub" id="result-sub"></p>
-
-      <div class="result-stats">
-        <div class="stat-box">
-          <span class="stat-num accent" id="res-score">0/10</span>
-          <span class="stat-lbl">Score</span>
+        <div class="start-pool-row">
+          <span class="field-label" style="margin:0;">Clubselectie</span>
+          <div class="segmented" role="group" aria-label="Clubselectie">
+            <button type="button" class="seg-btn active" data-start-pool="all" id="start-pool-all">Alle clubs (102)</button>
+            <button type="button" class="seg-btn" data-start-pool="popular" id="start-pool-pop">Topclubs (48)</button>
+          </div>
         </div>
-        <div class="stat-box">
-          <span class="stat-num" id="res-accuracy">0%</span>
-          <span class="stat-lbl">Nauwkeurigheid</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num gold" id="res-streak">0</span>
-          <span class="stat-lbl">Beste reeks</span>
-        </div>
-      </div>
 
-      <div id="missed-section" class="missed-section hidden">
-        <h3>Gemiste shirts</h3>
-        <div id="missed-list" class="missed-list"></div>
-      </div>
+        <div class="start-actions">
+          <button type="submit" class="primary-btn large start-submit">
+            Start spel <span aria-hidden="true">⚽</span>
+          </button>
+        </div>
+      </form>
 
-      <div class="result-actions">
-        <button id="btn-play-again" class="primary-btn large" type="button">Opnieuw spelen</button>
-        <button id="btn-open-collection-end" class="secondary-btn" type="button">Alle clubs bekijken</button>
+      <div id="start-top-preview" class="start-top-preview hidden">
+        <div class="preview-header">
+          <span id="preview-title">🏆 Top 3 — 60 Seconden</span>
+          <button type="button" class="link-btn" id="btn-start-open-board">Hele scorebord →</button>
+        </div>
+        <ol id="preview-list" class="mini-board"></ol>
       </div>
     </section>
+
+    <!-- In-game controls & HUD (hidden until player starts) -->
+    <div id="play-wrapper" class="play-wrapper hidden">
+      <section class="controls-bar" aria-label="Spelinstellingen">
+        <div class="segmented" role="tablist" aria-label="Spelmodus">
+          <button class="seg-btn" data-mode="blitz60" role="tab" aria-selected="false" type="button">⏱️ 60s</button>
+          <button class="seg-btn active" data-mode="quiz10" role="tab" aria-selected="true" type="button">10 Vragen</button>
+          <button class="seg-btn" data-mode="survival" role="tab" aria-selected="false" type="button">3 Levens</button>
+          <button class="seg-btn" data-mode="all" role="tab" aria-selected="false" type="button">Alle Clubs</button>
+        </div>
+
+        <div class="filter-toggle">
+          <button id="btn-pool" class="pill-btn" type="button" title="Wissel tussen alle clubs en bekende clubs">
+            <span id="pool-label">Alle clubs</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="hud" aria-label="Scorebord">
+        <div class="hud-item" id="hud-first-box">
+          <span class="hud-label" id="hud-progress-label">Vraag</span>
+          <span class="hud-value" id="hud-progress">1 / 10</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-value accent" id="hud-score">0</span>
+        </div>
+        <div class="hud-item" id="hud-streak-box">
+          <span class="hud-label" id="hud-third-label">Reeks</span>
+          <span class="hud-value gold" id="hud-third">🔥 0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Record</span>
+          <span class="hud-value" id="hud-best">0</span>
+        </div>
+      </section>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <main id="game-screen" class="game-main">
+        <div class="shirt-card" id="shirt-card">
+          <div class="shirt-stage">
+            <div class="shirt-loader" id="shirt-loader" aria-hidden="true"></div>
+            <img
+              id="shirt-img"
+              class="shirt-img"
+              src=""
+              alt="Voetbalshirt om te raden"
+              draggable="false"
+            />
+          </div>
+          <div class="shirt-prompt" id="shirt-prompt">Welke club hoort bij dit shirt?</div>
+        </div>
+
+        <div class="choices-grid" id="choices-grid" role="group" aria-label="Kies de juiste voetbalclub">
+          <!-- 4 club buttons rendered by app.js -->
+        </div>
+
+        <div class="feedback-bar hidden" id="feedback-bar" aria-live="polite">
+          <div class="feedback-info">
+            <img id="feedback-badge" class="feedback-badge hidden" src="" alt="" />
+            <div class="feedback-text">
+              <div class="feedback-title" id="feedback-title"></div>
+              <div class="feedback-meta" id="feedback-meta"></div>
+            </div>
+          </div>
+          <button id="btn-next" class="primary-btn" type="button">
+            Volgende <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </main>
+
+      <section id="result-screen" class="result-card hidden" aria-live="polite">
+        <div class="result-trophy" id="result-trophy" aria-hidden="true">🏆</div>
+        <div id="result-rank-pill" class="rank-pill hidden"></div>
+        <h2 id="result-heading">Geweldig gespeeld!</h2>
+        <p class="result-sub" id="result-sub"></p>
+
+        <div class="result-stats">
+          <div class="stat-box">
+            <span class="stat-num accent" id="res-score">0/10</span>
+            <span class="stat-lbl">Score</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="res-accuracy">0%</span>
+            <span class="stat-lbl">Nauwkeurigheid</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num gold" id="res-streak">0</span>
+            <span class="stat-lbl">Beste reeks</span>
+          </div>
+        </div>
+
+        <div id="result-leaderboard" class="result-leaderboard">
+          <div class="preview-header">
+            <span id="result-board-title">🏆 Scorebord</span>
+            <button type="button" class="link-btn" id="btn-result-open-board">Alles bekijken →</button>
+          </div>
+          <ol id="result-board-list" class="mini-board"></ol>
+        </div>
+
+        <div id="missed-section" class="missed-section hidden">
+          <h3>Gemiste shirts</h3>
+          <div id="missed-list" class="missed-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-play-again" class="primary-btn large" type="button">Opnieuw spelen</button>
+          <button id="btn-change-player-end" class="secondary-btn" type="button">Andere speler</button>
+          <button id="btn-open-collection-end" class="secondary-btn" type="button">Alle clubs</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Scoreboard Modal -->
+  <div id="scoreboard-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scoreboard-modal-title">
+    <div class="modal-backdrop" id="scoreboard-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="scoreboard-modal-title">🏆 Scorebord</h2>
+          <p class="modal-sub">Hoogste scores op dit apparaat per spelmodus</p>
+        </div>
+        <button id="btn-close-scoreboard" class="icon-btn" type="button" aria-label="Sluiten">✕</button>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Scorebord per spelmodus">
+        <button class="seg-btn active" data-board-mode="blitz60" role="tab" type="button">⏱️ 60 Seconden</button>
+        <button class="seg-btn" data-board-mode="quiz10" role="tab" type="button">10 Vragen</button>
+        <button class="seg-btn" data-board-mode="survival" role="tab" type="button">3 Levens</button>
+        <button class="seg-btn" data-board-mode="all" role="tab" type="button">Alle Clubs</button>
+      </div>
+      <div id="scoreboard-body" class="scoreboard-body"></div>
+      <div class="modal-footer">
+        <button id="btn-clear-board" class="danger-link-btn" type="button">Scorebord van deze modus wissen</button>
+      </div>
+    </div>
   </div>
 
   <!-- Club Collection Modal -->
