@@ -1063,6 +1063,10 @@
   }
 
   // Init
+  const hubHomeBtn = document.getElementById("btn-hub-home");
+  if (hubHomeBtn && window.self !== window.top) {
+    hubHomeBtn.classList.add("hidden");
+  }
   loadStorage();
   els.subtitleInfo.textContent = `${CLUBS.length} Champions League-clubs (2016–2027)`;
   els.startDesc.textContent = `Herken het shirt van alle ${CLUBS.length} Champions League-clubs uit de afgelopen 10 jaar. Vul je naam in om te starten en scoor een plek op het scorebord!`;
